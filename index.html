@@ -1,0 +1,459 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7 Days For Shay ❤️</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family: 'Georgia', serif;
+    min-height:100vh;
+    background:linear-gradient(180deg,#0b1026,#16213e,#1f4068);
+    overflow:hidden;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+}
+
+.stars{
+    position:fixed;
+    width:100%;
+    height:100%;
+    top:0;
+    left:0;
+    overflow:hidden;
+}
+
+.star{
+    position:absolute;
+    width:2px;
+    height:2px;
+    background:white;
+    border-radius:50%;
+    animation:twinkle 4s infinite;
+}
+
+@keyframes twinkle{
+    0%,100%{opacity:.2;}
+    50%{opacity:1;}
+}
+
+.container{
+    width:90%;
+    max-width:800px;
+    z-index:5;
+}
+
+.card{
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(12px);
+    border:1px solid rgba(255,255,255,.15);
+    border-radius:25px;
+    padding:35px;
+    text-align:center;
+    box-shadow:0 0 30px rgba(0,0,0,.4);
+}
+
+h1{
+    margin-bottom:10px;
+}
+
+.day{
+    color:#ffb3c6;
+    font-size:1.2rem;
+    margin-bottom:20px;
+}
+
+.poem{
+    white-space:pre-line;
+    line-height:1.9;
+    font-size:1.15rem;
+    margin-top:20px;
+}
+
+.envelope{
+    width:180px;
+    height:120px;
+    background:#ff6b81;
+    margin:25px auto;
+    position:relative;
+    cursor:pointer;
+    border-radius:5px;
+    transition:.8s;
+}
+
+.envelope::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    border-left:90px solid transparent;
+    border-right:90px solid transparent;
+    border-top:60px solid #ff8fa3;
+    transform-origin:top;
+    transition:1s;
+}
+
+.envelope.open::before{
+    transform:rotateX(180deg);
+}
+
+.note{
+    display:none;
+    animation:fadeIn 1.5s forwards;
+}
+
+@keyframes fadeIn{
+    from{
+        opacity:0;
+        transform:translateY(20px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.footer{
+    margin-top:25px;
+    color:#ddd;
+    font-size:.95rem;
+}
+
+.heart{
+    position:fixed;
+    bottom:-20px;
+    font-size:20px;
+    animation:floatUp linear forwards;
+}
+
+@keyframes floatUp{
+    to{
+        transform:translateY(-110vh);
+        opacity:0;
+    }
+}
+
+#fireworks{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+}
+
+button{
+    margin-top:25px;
+    padding:12px 28px;
+    border:none;
+    border-radius:999px;
+    background:#ff6b81;
+    color:white;
+    font-size:1rem;
+    cursor:pointer;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<canvas id="fireworks"></canvas>
+
+<div class="container">
+    <div class="card">
+
+        <h1>❤️ For Shay ❤️</h1>
+
+        <div class="day" id="dayTitle"></div>
+
+        <div class="envelope" id="envelope"></div>
+
+        <div class="note" id="note">
+            <div class="poem" id="poem"></div>
+            <div id="proposal"></div>
+        </div>
+
+        <div class="footer">
+            A new poem unlocks every day for 7 days ✨
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+// CHANGE THIS DATE
+const startDate = new Date("2026-06-08");
+
+const poems = [
+
+`Day 1 — The First Swing
+
+Some people pass like clouds above,
+Some stay a moment, some become love.
+Then there was you, unexpected and bright,
+Turning ordinary days into something light.
+
+No grand beginning, no warning sign,
+Just a heart slowly whispering,
+"I hope she's mine."`,
+
+`Day 2 — The City Feels Smaller
+
+The streets are the same,
+The sky unchanged,
+Yet everything feels rearranged.
+
+Because every place I've ever known
+Feels less like a city
+And more like home
+Whenever your name crosses my mind.`,
+
+`Day 3 — Gravity
+
+They say gravity keeps feet on the ground,
+But you've done something stranger.
+
+You make my thoughts drift upward,
+My worries feel lighter,
+And somehow the world feels bigger
+Every time I talk to you.`,
+
+`Day 4 — The Hero's Secret
+
+Not every hero wears a mask.
+
+Some simply listen.
+Some care.
+Some make another person smile
+Without even trying.
+
+That's why you'll always be extraordinary to me.`,
+
+`Day 5 — Web of Fate
+
+If every choice is a thread,
+And every moment a strand,
+
+Then somewhere fate was weaving
+Long before we met.
+
+Because a thousand coincidences
+Feel too small to explain you.`,
+
+`Day 6 — Promise
+
+I promise not perfection,
+But effort.
+
+Not certainty,
+But honesty.
+
+Not a flawless journey,
+But a hand reaching for yours
+Through every chapter ahead.`,
+
+`Day 7 — Forever
+
+Through every sunrise yet unseen,
+Through every dream that's yet to be,
+
+Through every laugh,
+Through every tear,
+
+I'd choose you again and again,
+Because my heart has already found
+What it searched for all along.`
+
+];
+
+const today = new Date();
+const diff = Math.floor(
+(today - startDate) / (1000*60*60*24)
+);
+
+const poemElement = document.getElementById("poem");
+const dayTitle = document.getElementById("dayTitle");
+
+if(diff < 0){
+    dayTitle.textContent = "Not unlocked yet ❤️";
+}
+else if(diff >= poems.length){
+    dayTitle.textContent = "Day 7 Complete ❤️";
+    poemElement.textContent = poems[6];
+}
+else{
+    dayTitle.textContent = `Unlocked: Day ${diff+1}`;
+    poemElement.textContent = poems[diff];
+}
+
+const envelope = document.getElementById("envelope");
+const note = document.getElementById("note");
+
+envelope.addEventListener("click", ()=>{
+
+    envelope.classList.add("open");
+
+    setTimeout(()=>{
+        note.style.display="block";
+
+        if(diff >= 6){
+            launchFireworks();
+
+            document.getElementById("proposal").innerHTML =
+            `
+            <h2 style="margin-top:30px;">💍 Forever?</h2>
+
+            <p style="margin-top:15px; line-height:1.8;">
+            Shay,<br><br>
+
+            Thank you for every smile,
+            every conversation,
+            every moment you've shared with me.
+
+            I promise to cherish your heart,
+            respect your dreams,
+            support your ambitions,
+            and keep choosing you every day.
+
+            Today.
+            Tomorrow.
+            Forever. ❤️
+            </p>
+
+            <button onclick="sayYes()">
+            Yes, Forever ❤️
+            </button>
+            `;
+        }
+
+    },700);
+
+});
+
+// Hearts
+setInterval(()=>{
+    const heart=document.createElement("div");
+    heart.className="heart";
+    heart.innerHTML="❤️";
+
+    heart.style.left=Math.random()*100+"vw";
+    heart.style.animationDuration=
+    (4+Math.random()*4)+"s";
+
+    document.body.appendChild(heart);
+
+    setTimeout(()=>{
+        heart.remove();
+    },8000);
+
+},700);
+
+// Stars
+const stars=document.getElementById("stars");
+
+for(let i=0;i<150;i++){
+    const s=document.createElement("div");
+    s.className="star";
+    s.style.left=Math.random()*100+"%";
+    s.style.top=Math.random()*100+"%";
+    s.style.animationDelay=Math.random()*5+"s";
+    stars.appendChild(s);
+}
+
+function sayYes(){
+
+    document.getElementById("proposal").innerHTML=`
+
+    <h2>🎆 She Said Yes 🎆</h2>
+
+    <div style="margin-top:20px;line-height:2;">
+
+    Like stars that shine beyond the night,<br>
+    Like oceans meeting morning light,<br>
+    Through every chapter old and new,<br>
+    My favorite place will still be you.<br><br>
+
+    Through every dream and every day,<br>
+    Through every word we choose to say,<br>
+    My heart has found what it searched for—<br>
+    You, my love, forevermore ❤️
+
+    </div>
+
+    `;
+}
+
+// Fireworks
+function launchFireworks(){
+
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+const particles=[];
+
+setInterval(()=>{
+
+const x=Math.random()*canvas.width;
+const y=Math.random()*canvas.height/2;
+
+for(let i=0;i<60;i++){
+
+particles.push({
+x,
+y,
+vx:(Math.random()-0.5)*8,
+vy:(Math.random()-0.5)*8,
+life:100
+});
+
+}
+
+},600);
+
+function animate(){
+
+requestAnimationFrame(animate);
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+particles.forEach((p,index)=>{
+
+p.x+=p.vx;
+p.y+=p.vy;
+p.life--;
+
+ctx.beginPath();
+ctx.arc(p.x,p.y,3,0,Math.PI*2);
+ctx.fillStyle=`hsl(${p.life*4},100%,60%)`;
+ctx.fill();
+
+if(p.life<=0){
+particles.splice(index,1);
+}
+
+});
+
+}
+
+animate();
+}
+</script>
+
+</body>
+</html>
+```
